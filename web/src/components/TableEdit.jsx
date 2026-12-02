@@ -31,7 +31,7 @@ export default function TableEdit({ cols, rows, on, edit = true }) {
           ))}
         </tbody>
       </table>
-      <button className="mt-1 text-xs text-indigo-600" onClick={() => on([...rows, cols.map(() => '')])}><Plus size={12} className="inline" /> Add row</button>
+      <button className="btn-ghost mt-2 py-1 text-xs" onClick={() => on([...rows, cols.map(() => '')])}><Plus size={12} /> Add row</button>
     </div>
   )
 }

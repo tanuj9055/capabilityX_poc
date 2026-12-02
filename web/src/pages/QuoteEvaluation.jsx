@@ -41,8 +41,10 @@ export default function QuoteEvaluation() {
 
   return (
     <div>
-      <h1 className="mb-1 text-xl font-semibold">Quote Evaluation</h1>
-      <p className="mb-4 text-sm text-slate-500">RFQs you have requested quotes for. Open one to track responses, compare quotes and run the AI analysis.</p>
+      <div className="mb-5">
+        <h1 className="text-2xl font-semibold">Quote Evaluation</h1>
+        <p className="mt-0.5 text-sm text-slate-500">RFQs you have requested quotes for. Open one to track responses, compare quotes and run the AI analysis.</p>
+      </div>
       <ErrorBox error={err} />
       {!rows && !err && <Spinner label="Loading…" />}
       {rows?.length === 0 && (
@@ -51,27 +53,27 @@ export default function QuoteEvaluation() {
         </div>
       )}
       {rows?.length > 0 && (
-        <div className="card divide-y divide-slate-100">
+        <div className="card divide-y divide-slate-100 overflow-hidden">
           {rows.map(r => (
-            <Link key={r.id} to={`/quotes/${r.id}`} className="flex flex-wrap items-center gap-4 px-4 py-3 hover:bg-slate-50">
+            <Link key={r.id} to={`/quotes/${r.id}`} className="group flex flex-wrap items-center gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50/70">
               <div className="min-w-60 flex-1">
-                <div className="text-sm font-medium">{r.title}</div>
-                <div className="text-xs text-slate-500">
-                  {r.ref} · {r.requests > 0 ? `${r.requests} supplier${r.requests > 1 ? 's' : ''} asked` : 'External invites only'} {r.deadline !== '—' && `· deadline ${r.deadline}`}
+                <div className="text-sm font-semibold text-slate-900 group-hover:text-[#2563EB]">{r.title}</div>
+                <div className="mt-0.5 text-xs text-slate-500">
+                  <span className="font-mono text-[11px] text-slate-600">{r.ref}</span> · {r.requests > 0 ? `${r.requests} supplier${r.requests > 1 ? 's' : ''} asked` : 'External invites only'} {r.deadline !== '—' && `· deadline ${r.deadline}`}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-1">
+              <div className="flex flex-wrap gap-1.5">
                 {ORDER.filter(k => r.counts[k]).map(k => <Badge key={k} k={k}>{r.counts[k]} {k}</Badge>)}
                 {r.externalCount && (
-                  <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 border border-indigo-100">
+                  <span className="rounded-full border border-blue-100 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-[#2563EB]">
                     {r.externalCount} external invite{r.externalCount > 1 ? 's' : ''}
                   </span>
                 )}
               </div>
               {r.accepted ? <Badge k="accepted">Accepted: {r.accepted}{r.po?.status === 'issued' && ` · PO ${r.po.po_number}`}</Badge>
                 : r.po?.status === 'draft' ? <Badge k="selected">PO pending: {r.po.seller_name}</Badge>
-                : r.evaluated && <span className="text-xs text-indigo-600">Analysed</span>}
-              <ChevronRight size={16} className="text-slate-400" />
+                : r.evaluated && <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-[#2563EB]">Analysed</span>}
+              <ChevronRight size={16} className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500" />
             </Link>
           ))}
         </div>

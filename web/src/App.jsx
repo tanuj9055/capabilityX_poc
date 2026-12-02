@@ -36,42 +36,63 @@ export default function App() {
   const refreshUnread = () => api.get('/seller/pos').then(r => setUnread(r.filter(x => x.unread).length)).catch(() => {})
   useEffect(() => { if (session?.role === 'seller') refreshUnread() }, [session, loc.pathname])  // eslint-disable-line react-hooks/exhaustive-deps
 
+  // active-tab helper: "/" matches exactly, other paths match by prefix (e.g. /quotes/123 keeps "Quote Evaluation" active)
+  const p = loc.pathname
+  const isActive = (to, also = []) => (to === '/' ? p === '/' || also.some(a => p.startsWith(a)) : p.startsWith(to))
+  const navCls = (active) => `nav-link ${active ? (fi ? 'nav-link-active-fi' : 'nav-link-active') : ''}`
+  const brandBg = fi
+    ? 'bg-gradient-to-b from-violet-500 to-violet-700 shadow-[0_2px_8px_rgba(124,58,237,0.28),inset_0_1px_0_rgba(255,255,255,0.25)]'
+    : seller
+      ? 'bg-gradient-to-b from-emerald-500 to-emerald-700 shadow-[0_2px_8px_rgba(5,150,105,0.28),inset_0_1px_0_rgba(255,255,255,0.25)]'
+      : 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] shadow-[0_2px_8px_rgba(37,99,235,0.28),inset_0_1px_0_rgba(255,255,255,0.25)]'
+  const dot = fi ? 'bg-violet-600' : seller ? 'bg-emerald-600' : 'bg-[#2563EB]'
+  const initials = (session?.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
+
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-          <Link to="/" className="text-lg font-semibold text-indigo-700">
-            CapabilityX <span className="text-xs font-normal text-slate-400">
-              {seller ? 'supplier portal' : fi ? 'financial institution workspace' : 'supplier capability match'}
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-6 py-3 lg:px-8">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${brandBg} text-xs font-bold tracking-tight text-white shadow-sm`}>CX</span>
+            <span className="leading-tight">
+              <span className="block font-[var(--font-display)] text-[16px] font-bold tracking-tight text-[#2563EB]">CapabilityX</span>
+              <span className="flex items-center gap-1.5 text-[11px] font-normal text-slate-400">
+                <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+                {seller ? 'Supplier Portal' : fi ? 'Financial Institution Workspace' : 'Supplier Capability Match'}
+              </span>
             </span>
           </Link>
           {session && (
-            <div className="flex items-center gap-4 text-sm">
+            <div className="flex flex-wrap items-center gap-1 text-sm">
               {buyer && <>
-                <Link to="/" className="text-slate-600 hover:text-indigo-700">My RFQs</Link>
-                <Link to="/quotes" className="text-slate-600 hover:text-indigo-700">Quote Evaluation</Link>
-                <Link to="/profile" className="text-slate-600 hover:text-indigo-700">Profile</Link>
-                <Link to="/new" className="btn-primary"><Plus size={14} />New RFQ</Link>
+                <Link to="/" className={navCls(isActive('/', ['/rfq']))}>My RFQs</Link>
+                <Link to="/quotes" className={navCls(isActive('/quotes'))}>Quote Evaluation</Link>
+                <Link to="/profile" className={navCls(isActive('/profile'))}>Profile</Link>
+                <Link to="/new" className="btn-primary ml-2"><Plus size={14} />New RFQ</Link>
               </>}
               {seller && <>
-                <Link to="/" className={`hover:text-indigo-700 ${loc.pathname === '/' ? 'font-medium text-indigo-700' : 'text-slate-600'}`}>Quote Requests</Link>
-                <Link to="/pos" className="flex items-center gap-1 text-slate-600 hover:text-indigo-700">Purchase Orders
-                  {unread > 0 && <span className="rounded-full bg-red-600 px-1.5 text-[11px] font-semibold text-white" title={`${unread} new purchase order${unread > 1 ? 's' : ''}`}>{unread}</span>}</Link>
-                <Link to="/capability" className={`hover:text-indigo-700 ${loc.pathname === '/capability' ? 'font-medium text-indigo-700' : 'text-slate-600'}`}>Capability Data Points</Link>
+                <Link to="/" className={navCls(isActive('/', ['/requests']))}>Quote Requests</Link>
+                <Link to="/pos" className={navCls(isActive('/pos'))}>Purchase Orders
+                  {unread > 0 && <span className="rounded-full bg-red-600 px-1.5 text-[10px] font-semibold text-white" title={`${unread} new purchase order${unread > 1 ? 's' : ''}`}>{unread}</span>}</Link>
+                <Link to="/capability" className={navCls(isActive('/capability'))}>Capability Data Points</Link>
               </>}
               {fi && <>
-                <Link to="/" className={`hover:text-purple-700 ${loc.pathname === '/' ? 'font-medium text-purple-700' : 'text-slate-600'}`}>SME Network</Link>
-                <Link to="/capability" className={`hover:text-purple-700 ${loc.pathname === '/capability' ? 'font-medium text-purple-700' : 'text-slate-600'}`}>Capability Data Points</Link>
+                <Link to="/" className={navCls(isActive('/'))}>SME Network</Link>
+                <Link to="/capability" className={navCls(isActive('/capability'))}>Capability Data Points</Link>
               </>}
-              <span className="text-xs text-slate-500">
-                {buyer ? 'Buyer' : fi ? 'FI' : 'Supplier'} · <b className="text-slate-700">{session.name}</b>
-              </span>
-              <button className="text-slate-400 hover:text-red-600" title="Sign out" onClick={logout}><LogOut size={16} /></button>
+              <div className="ml-3 flex items-center gap-2.5 border-l border-slate-200 pl-4">
+                <span className={`flex h-8 w-8 items-center justify-center rounded-full ${brandBg} text-xs font-semibold text-white shadow-xs`}>{initials}</span>
+                <span className="hidden leading-tight sm:block">
+                  <span className="block text-xs font-semibold text-slate-800">{session.name}</span>
+                  <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-400">{buyer ? 'Buyer' : fi ? 'FI' : 'Supplier'}</span>
+                </span>
+                <button className="ml-0.5 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-red-600" title="Sign out" onClick={logout}><LogOut size={15} /></button>
+              </div>
             </div>
           )}
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <main key={loc.pathname} className="animate-fade-in mx-auto max-w-[1480px] px-6 py-7 lg:px-8">
         <PageErrorBoundary key={loc.pathname}>
         {!session ? (
           <Login onLogin={(s) => { setS(s); nav('/') }} />

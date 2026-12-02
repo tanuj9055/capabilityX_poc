@@ -45,7 +45,7 @@ export default function QuoteEditor({ q, editable, onChange, run, onRestart }) {
   if (canEdit && questions.length > 0) {
     return (
       <div className="card p-4">
-        <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500"><Sparkles size={14} className="text-indigo-600" />AI draft — a few things only you know</h2>
+        <h2 className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500"><Sparkles size={14} className="text-[#2563EB]" />AI draft — a few things only you know</h2>
         <p className="mb-3 text-sm text-slate-500">The AI filled in the lines and your supporting proof. Answer these and it completes the quotation; you can still edit everything afterwards.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {questions.map(x => (
@@ -64,39 +64,41 @@ export default function QuoteEditor({ q, editable, onChange, run, onRestart }) {
   }
 
   return (
-    <div className="card p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Quotation <span className="ml-1 normal-case tracking-normal text-slate-400">· {MODE[d.mode] || d.mode}{d.filename && ` (${d.filename})`}</span>
+    <div className="card p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Quotation <span className="ml-1 normal-case tracking-normal font-normal text-slate-400">· {MODE[d.mode] || d.mode}{d.filename && ` (${d.filename})`}</span>
         </h2>
         <div className="flex items-center gap-2">
           {submitted && <span className="text-xs text-slate-500">Sent {q.submitted_at?.slice(0, 16).replace('T', ' ')} · revision {q.revision}</span>}
-          {submitted && editable && !revising && <button className="btn-ghost py-1 text-xs" onClick={() => setRevising(true)}><Pencil size={13} />Revise before deadline</button>}
-          {canEdit && onRestart && <button className="btn-ghost py-1 text-xs" onClick={onRestart}><RotateCcw size={13} />Start over</button>}
+          {submitted && editable && !revising && <button className="btn-ghost py-1.5 text-xs" onClick={() => setRevising(true)}><Pencil size={13} />Revise before deadline</button>}
+          {canEdit && onRestart && <button className="btn-ghost py-1.5 text-xs" onClick={onRestart}><RotateCcw size={13} />Start over</button>}
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs text-slate-500">
-            <tr><th className="px-2 py-2">Item</th><th className="px-2 py-2 text-right">Qty</th><th className="px-2 py-2">Unit</th>
-              <th className="px-2 py-2 text-right">Unit price (₹)</th><th className="px-2 py-2 text-right">Amount</th>{canEdit && <th />}</tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {d.lines.map((li, i) => (
-              <tr key={i}>
-                <td className="px-2 py-1">{canEdit ? <input className="input py-1" value={li.desc} onChange={e => setLine(i, 'desc', e.target.value)} /> : li.desc}</td>
-                <td className="px-2 py-1 text-right"><Num e={canEdit} v={li.qty} on={v => setLine(i, 'qty', v)} /></td>
-                <td className="px-2 py-1">{canEdit ? <input className="input w-20 py-1" value={li.unit} onChange={e => setLine(i, 'unit', e.target.value)} /> : li.unit}</td>
-                <td className="px-2 py-1 text-right"><Num e={canEdit} v={li.unit_price} on={v => setLine(i, 'unit_price', v)} w="w-32" /></td>
-                <td className="px-2 py-1 text-right tabular-nums">{n(li.unit_price) != null ? inr((n(li.qty) || 0) * n(li.unit_price)) : '—'}</td>
-                {canEdit && <td className="px-1"><button className="text-slate-400 hover:text-red-600" title="Remove line" onClick={() => set('lines', d.lines.filter((_, j) => j !== i))}><Trash2 size={14} /></button></td>}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {canEdit && <button className="mt-2 text-xs text-indigo-600" onClick={() => set('lines', [...d.lines, { desc: 'New item', qty: 1, unit: 'units', unit_price: null }])}><Plus size={12} className="inline" /> Add line</button>}
+      <div className="overflow-hidden rounded-xl border border-slate-200/80">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr><th className="px-3 py-2.5 text-left">Item</th><th className="px-3 py-2.5 text-right">Qty</th><th className="px-3 py-2.5 text-left">Unit</th>
+                <th className="px-3 py-2.5 text-right">Unit price (₹)</th><th className="px-3 py-2.5 text-right">Amount</th>{canEdit && <th />}</tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {d.lines.map((li, i) => (
+                <tr key={i}>
+                  <td className="px-3 py-2">{canEdit ? <input className="input py-1" value={li.desc} onChange={e => setLine(i, 'desc', e.target.value)} /> : li.desc}</td>
+                  <td className="px-3 py-2 text-right font-mono text-xs"><Num e={canEdit} v={li.qty} on={v => setLine(i, 'qty', v)} /></td>
+                  <td className="px-3 py-2">{canEdit ? <input className="input w-20 py-1" value={li.unit} onChange={e => setLine(i, 'unit', e.target.value)} /> : li.unit}</td>
+                  <td className="px-3 py-2 text-right font-mono text-xs"><Num e={canEdit} v={li.unit_price} on={v => setLine(i, 'unit_price', v)} w="w-32" /></td>
+                  <td className="px-3 py-2 text-right font-mono text-xs font-semibold tabular-nums">{n(li.unit_price) != null ? inr((n(li.qty) || 0) * n(li.unit_price)) : '—'}</td>
+                  {canEdit && <td className="px-2"><button className="rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-600" title="Remove line" onClick={() => set('lines', d.lines.filter((_, j) => j !== i))}><Trash2 size={14} /></button></td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
+      {canEdit && <button className="btn-ghost mt-2.5 py-1.5 text-xs" onClick={() => set('lines', [...d.lines, { desc: 'New item', qty: 1, unit: 'units', unit_price: null }])}><Plus size={12} /> Add line</button>}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="space-y-2 text-sm lg:col-span-2">

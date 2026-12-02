@@ -1,13 +1,87 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 @layer base {
-  body { @apply bg-slate-50 text-slate-800; }
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    color: #0f172a;
+  }
+  body {
+    background-color: #f5f8ff;
+    background-image:
+      radial-gradient(1100px circle at 50% -15%, rgba(37, 99, 235, 0.09), transparent 58%),
+      radial-gradient(700px circle at 85% 5%, rgba(56, 189, 248, 0.06), transparent 48%),
+      radial-gradient(600px circle at 10% 15%, rgba(99, 102, 241, 0.045), transparent 50%);
+    background-attachment: fixed;
+    color: #1e293b;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    color: #0f172a;
+  }
+
+  table { @apply border-separate border-spacing-0; }
+  thead th {
+    @apply border-b border-slate-200/75 bg-slate-50/60 text-[11px] font-semibold uppercase tracking-[0.07em] text-slate-500;
+  }
+  tbody tr { @apply transition-colors duration-150; }
+
+  input[type="checkbox"], input[type="radio"] { @apply accent-[#2563EB]; }
+  select.input { @apply cursor-pointer; }
+  ::selection { @apply bg-blue-100 text-blue-950; }
+
+  * { scrollbar-width: thin; scrollbar-color: rgb(203 213 225) transparent; }
 }
+
 @layer components {
-  .btn-primary, .btn-ghost { @apply inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply bg-indigo-600 text-white hover:bg-indigo-700; }
-  .btn-ghost { @apply border border-slate-300 bg-white hover:bg-slate-100; }
-  .card { @apply rounded-lg border border-slate-200 bg-white shadow-sm; }
-  .input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none; }
-  .chip { @apply rounded-full border px-3 py-1 text-xs transition; }
+  .btn-primary, .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium transition-all duration-150
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-1
+           disabled:cursor-not-allowed disabled:opacity-45 active:scale-[0.98];
+  }
+  .btn-primary {
+    @apply border border-[#1D4ED8] bg-gradient-to-b from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] text-white
+           shadow-[0_1px_2px_rgba(15,23,42,0.12),0_4px_12px_rgba(37,99,235,0.25),inset_0_1px_0_rgba(255,255,255,0.22)]
+           hover:from-[#2563EB] hover:to-[#1E40AF] hover:shadow-[0_2px_4px_rgba(15,23,42,0.14),0_6px_18px_rgba(37,99,235,0.32),inset_0_1px_0_rgba(255,255,255,0.22)];
+  }
+  .btn-ghost {
+    @apply border border-slate-200/90 bg-white text-slate-700
+           shadow-[0_1px_2px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.9)]
+           hover:border-blue-200 hover:bg-blue-50/40 hover:text-[#2563EB] hover:shadow-[0_2px_6px_rgba(37,99,235,0.08)];
+  }
+  .card {
+    @apply rounded-2xl border border-slate-200/70 bg-white/95 backdrop-blur-xs
+           shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_-6px_rgba(37,99,235,0.07),inset_0_1px_0_rgba(255,255,255,0.8)];
+  }
+  .input {
+    @apply w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-[13px] text-slate-900
+           shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] transition
+           placeholder:text-slate-400 hover:border-slate-300
+           focus:border-[#2563EB] focus:outline-none focus:ring-4 focus:ring-blue-500/12;
+  }
+  .chip {
+    @apply rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-150;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium text-slate-600 transition-all hover:bg-slate-100/80 hover:text-slate-900;
+  }
+  .nav-link-active {
+    @apply bg-blue-50/90 text-[#2563EB] ring-1 ring-inset ring-blue-200/60 hover:bg-blue-50 hover:text-[#2563EB];
+  }
+  .nav-link-active-fi {
+    @apply bg-violet-50/90 text-violet-700 ring-1 ring-inset ring-violet-200/60 hover:bg-violet-50 hover:text-violet-700;
+  }
 }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.animate-fade-in { animation: fade-in 0.2s ease-out both; }

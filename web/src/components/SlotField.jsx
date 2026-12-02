@@ -11,7 +11,7 @@ export default function SlotField({ slot, value, onCommit, compact }) {
       <div className="flex flex-wrap gap-1.5">
         {slot.options.map(o => (
           <button key={o} type="button" onClick={() => onCommit(o)}
-            className={`chip ${value === o ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400'}`}>
+            className={`chip ${value === o ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'}`}>
             {o}
           </button>
         ))}
@@ -25,7 +25,7 @@ export default function SlotField({ slot, value, onCommit, compact }) {
       <div className="flex flex-wrap gap-1.5">
         {slot.options.map(o => (
           <button key={o} type="button" onClick={() => toggle(o)}
-            className={`chip ${cur.includes(o) ? 'border-indigo-600 bg-indigo-100 text-indigo-800' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400'}`}>
+            className={`chip ${cur.includes(o) ? 'border-[#2563EB] bg-blue-50 text-[#2563EB]' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'}`}>
             {cur.includes(o) ? '✓ ' : ''}{o}
           </button>
         ))}
